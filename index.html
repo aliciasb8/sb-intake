@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silicon Bayou — Founder Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+    #root { min-height: 100vh; }
+    ::selection { background: #D7B878; color: #130702; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+
+// ── Theme ──────────────────────────────────────────────────────────
+const DARK={bg:"#130702",surface:"#1c100a",surface2:"#251710",border:"rgba(253,208,35,0.15)",borderHov:"rgba(253,208,35,0.45)",gold:"#D7B878",goldDim:"#B58A4B",muted:"#9f8c77",subtle:"#5a4a38",text:"#fef5e8",textDim:"#c9b9a6",green:"#22c55e",amber:"#f59e0b",red:"#ef4444"};
+const LIGHT={bg:"#FDF4E2",surface:"#fffbf2",surface2:"#fde8c0",border:"rgba(134,98,68,0.22)",borderHov:"rgba(134,98,68,0.55)",gold:"#866244",goldDim:"#866244",muted:"#866244",subtle:"#c9b9a6",text:"#130702",textDim:"#3d2b1a",green:"#16a34a",amber:"#d97706",red:"#dc2626"};
+
+// ── Config ─────────────────────────────────────────────────────────
+// Terms & pricing — editable by leadership, not hardcoded in analysis
+const ENGAGEMENT_CONFIG = {
+  fundraisingPackage: {
+    equityRange: "1–2%",
+    feeRange: "$5K–$15K",
+    successFee: "2–3% on closes facilitated through SB network",
+    note: "Terms subject to leadership approval. Validate with Todd and Becky before presenting."
+  },
+  readinessPackage: {
+    feeRange: "$3K–$8K",
+    equityKicker: "0.5–1%",
+    note: "Revisit terms upon Phase 2 entry. Validate with Becky."
+  },
+};
+
+// ── Sections & Weights ─────────────────────────────────────────────
+const SECTIONS=[{id:"company",label:"Company",icon:"🏢"},{id:"product",label:"Product",icon:"⚙️"},{id:"market",label:"Market & GTM",icon:"🎯"},{id:"team",label:"Team",icon:"👥"},{id:"traction",label:"Traction",icon:"📈"},{id:"financials",label:"Financials",icon:"💰"},{id:"funding",label:"VC Readiness",icon:"🚀"}];
+const WEIGHTS={product:18,market:18,team:17,traction:25,financials:12,funding:10};
+const SLABELS={product:"Product",market:"Market & GTM",team:"Team",traction:"Traction",financials:"Financials",funding:"VC Readiness"};
+
+// ── Questions ──────────────────────────────────────────────────────
+const Q={
+  company:[
+    {id:"name",label:"Company Name",type:"text",placeholder:"e.g. LlamAssist",required:true},
+    {id:"founder",label:"Founder(s)",type:"text",placeholder:"Full name(s)",required:true},
+    {id:"email",label:"Contact Email",type:"email",placeholder:"you@company.com",required:true},
+    {id:"stage",label:"Current Stage",type:"select",options:["Idea / Pre-MVP","MVP / Beta","Early Revenue","Growth","Scaling"]},
+    {id:"industry",label:"Industry / Vertical",type:"text",placeholder:"e.g. HealthTech, PropTech, AI/ML"},
+    {id:"founded",label:"Year Founded",type:"select",options:["2026","2025","2024","2023","2022","2021","2020 or earlier"]},
+    {id:"louisiana",label:"Louisiana Connection",type:"select",options:["No Louisiana connection","Interested in the LA market","LA-based team member(s)","Founded / HQ'd in Louisiana"]},
+    {id:"referral",label:"How did you hear about Silicon Bayou?",type:"select",options:["Web search","Referral from network","Event or conference","University / Bayou Chapter","Social media","Other"]},
+    {id:"description",label:"One-Line Description",type:"textarea",placeholder:"What do you do and for whom?"},
+    {id:"problem",label:"Problem You're Solving",type:"textarea",placeholder:"Describe the pain point in concrete terms"},
+  ],
+  product:[
+    {id:"mvp",label:"Working MVP or product?",type:"scored",options:["No MVP yet","Prototype only","MVP in testing","Live product"],scores:[0,1,2,3]},
+    {id:"users",label:"Active users or customers using the product?",type:"scored",options:["Pre-launch (0 users)","1–100 users","100–1,000 users","1,000+ users"],scores:[0,1,2,3]},
+    {id:"tech",label:"Technology proprietary or defensible?",type:"scored",options:["No, off-the-shelf only","Somewhat differentiated","Proprietary elements","Strong IP / Patents"],scores:[0,1,2,3]},
+    {id:"roadmap",label:"Documented product roadmap?",type:"scored",options:["No","Informally","Yes, 6-month","Yes, 12+ months"],scores:[0,1,2,3]},
+    {id:"feedback",label:"User/customer feedback collected?",type:"scored",options:["No users yet","Informal feedback","Structured interviews","Validated with data"],scores:[0,1,2,3]},
+    {id:"techStack",label:"Tech stack",type:"textarea",placeholder:"e.g. React, Python/FastAPI, AWS"},
+    {id:"productUrl",label:"Demo URL (if available)",type:"text",placeholder:"https://"},
+  ],
+  market:[
+    {id:"discovery",label:"Customer discovery conversations conducted?",type:"scored",options:["None yet","1–4 conversations","5–15 conversations","15+ with documented insights"],scores:[0,1,2,3]},
+    {id:"tam",label:"Know your TAM?",type:"scored",options:["No estimate","Rough guess","Research-backed estimate","Bottom-up + top-down model"],scores:[0,1,2,3]},
+    {id:"icp",label:"Defined Ideal Customer Profile?",type:"scored",options:["Not yet","Broadly defined","Clearly defined","Validated with real customers"],scores:[0,1,2,3]},
+    {id:"gtm",label:"Go-To-Market strategy?",type:"scored",options:["No GTM plan","Vague idea","Documented strategy","Executing with results"],scores:[0,1,2,3]},
+    {id:"channels",label:"Primary acquisition channels",type:"textarea",placeholder:"e.g. inbound SEO, outbound sales, partnerships"},
+    {id:"competition",label:"Differentiated from competitors?",type:"scored",options:["Similar to others","Some differentiation","Clear differentiators","Category-defining"],scores:[0,1,2,3]},
+    {id:"positioning",label:"Clear value proposition?",type:"scored",options:["Not defined","Draft version","Defined and tested","Market-validated"],scores:[0,1,2,3]},
+  ],
+  team:[
+    {id:"commitment",label:"Founder commitment level?",type:"scored",options:["Side project","Part-time (transitioning)","Full-time, solo founder","Full-time with co-founder(s)"],scores:[0,1,2,3]},
+    {id:"fulltime",label:"Full-time team members?",type:"scored",options:["Solo founder","2 people","3–5 people","6+ people"],scores:[0,1,2,3]},
+    {id:"cofounder",label:"Technical co-founder or CTO?",type:"scored",options:["No technical lead","Outsourced dev","Strong technical advisor","Full-time technical co-founder"],scores:[0,1,2,3]},
+    {id:"priorStartup",label:"Prior startup or operational experience?",type:"scored",options:["First-time founder, no startup exp","Corporate / industry background","Worked at a startup","Previously founded a company"],scores:[0,1,2,3]},
+    {id:"domain",label:"Domain expertise in this industry?",type:"scored",options:["No relevant experience","Some exposure","Industry experience","Deep domain expertise"],scores:[0,1,2,3]},
+    {id:"advisors",label:"Formal advisors or board?",type:"scored",options:["None","Informal mentors","1–2 formal advisors","Advisory board + board"],scores:[0,1,2,3]},
+    {id:"gaps",label:"Key team gaps right now",type:"textarea",placeholder:"e.g. need sales lead, CFO, technical co-founder"},
+  ],
+  traction:[
+    {id:"customers",label:"Paying customers?",type:"scored",options:["No customers","Free/pilot users only","1–10 paying","10+ paying customers"],scores:[0,1,2,3]},
+    {id:"revenue",label:"Current MRR?",type:"scored",options:["$0","$1–$5K/mo","$5K–$25K/mo","$25K+/mo"],scores:[0,1,2,3]},
+    {id:"growth",label:"Month-over-month growth?",type:"scored",options:["Flat or declining","1–10%","10–30%","30%+ MoM"],scores:[0,1,2,3]},
+    {id:"retention",label:"Track customer retention / churn?",type:"scored",options:["Not tracking","Aware but not optimizing","Tracking, working on it","Strong retention metrics"],scores:[0,1,2,3]},
+    {id:"loi",label:"LOIs, pilots, or signed contracts?",type:"scored",options:["None","Verbal commitments","1–2 LOIs","Multiple signed agreements"],scores:[0,1,2,3]},
+    {id:"metrics",label:"Most important KPIs",type:"textarea",placeholder:"e.g. MRR, CAC, LTV, NPS, active users"},
+  ],
+  financials:[
+    {id:"model",label:"Financial model?",type:"scored",options:["No model","Basic spreadsheet","12-month projection","3-year model with scenarios"],scores:[0,1,2,3]},
+    {id:"runway",label:"Months of runway?",type:"scored",options:["< 3 months","3–6 months","6–12 months","12+ months"],scores:[0,1,2,3]},
+    {id:"burn",label:"Know your monthly burn rate?",type:"scored",options:["No","Rough estimate","Yes, tracked monthly","Yes, with variance analysis"],scores:[0,1,2,3]},
+    {id:"unitEconomics",label:"Understand unit economics (CAC, LTV)?",type:"scored",options:["Not calculated","Estimated loosely","Calculated","Optimized and improving"],scores:[0,1,2,3]},
+    {id:"cashflow",label:"Profitable or cash-flow positive?",type:"scored",options:["No, burning cash","Break-even","Profitable on some lines","Fully profitable"],scores:[0,1,2,3]},
+    {id:"nonDilutive",label:"Non-dilutive funding received (grants, awards, etc.)?",type:"scored",options:["None","Competition or award winnings","Small grants (< $50K)","Significant grants ($50K+)"],scores:[0,1,2,3]},
+  ],
+  funding:[
+    {id:"raised",label:"Raised to date?",type:"select",options:["$0 (bootstrapped)","$1–$100K (pre-seed)","$100K–$500K","$500K–$2M","$2M+"]},
+    {id:"seeking",label:"Looking to raise?",type:"text",placeholder:"e.g. $500K SAFE, $1.5M Seed"},
+    {id:"capTable",label:"Existing investors on cap table?",type:"select",options:["No outside investors","Friends & family only","Angel investors","Institutional investors"]},
+    {id:"deck",label:"Investor pitch deck?",type:"scored",options:["No deck","Draft deck","Polished deck","Deck + data room ready"],scores:[0,1,2,3]},
+    {id:"story",label:"Can articulate investor narrative?",type:"scored",options:["Not yet","In development","Yes, practiced","Compelling and tested with investors"],scores:[0,1,2,3]},
+    {id:"legalEntity",label:"Formal legal entity?",type:"scored",options:["No entity yet","LLC only","C-Corp or similar","Delaware C-Corp with clean cap table"],scores:[0,1,2,3]},
+    {id:"ip",label:"IP assigned to company?",type:"scored",options:["No","Partially","Mostly assigned","Fully assigned + documented"],scores:[0,1,2,3]},
+    {id:"support",label:"What do you need most from Silicon Bayou?",type:"textarea",placeholder:"e.g. GTM strategy, investor intros, fractional CFO"},
+    {id:"timeline",label:"Fundraising or launch timeline",type:"text",placeholder:"e.g. targeting Q3 2026 raise"},
+  ],
+};
+
+// ── Demo Data ──────────────────────────────────────────────────────
+const TEST_ANSWERS={
+  company:{name:"NurseLink",founder:"Marcus Thibodaux & Dr. Priya Nair",email:"marcus@nurselink.io",stage:"Early Revenue",industry:"HealthTech / Medical Staffing",founded:"2023",louisiana:"Founded / HQ'd in Louisiana",referral:"Referral from network",description:"AI-powered nurse-to-hospital shift matching in under 4 hours.",problem:"Hospitals lose $64B/yr to shift gaps. Nurses juggle 3-4 apps to find shifts."},
+  product:{mvp:"Live product",users:"100–1,000 users",tech:"Proprietary elements",roadmap:"Yes, 12+ months",feedback:"Structured interviews",techStack:"React Native, Next.js, Node/Express, PostgreSQL, AWS",productUrl:"https://nurselink.io/demo"},
+  market:{discovery:"15+ with documented insights",tam:"Bottom-up + top-down model",icp:"Validated with real customers",gtm:"Executing with results",channels:"Direct CNO outreach + nurse referral program",competition:"Clear differentiators",positioning:"Defined and tested"},
+  team:{commitment:"Full-time with co-founder(s)",fulltime:"3–5 people",cofounder:"Full-time technical co-founder",priorStartup:"Corporate / industry background",domain:"Deep domain expertise",advisors:"1–2 formal advisors",gaps:"Need VP Sales + fractional CFO"},
+  traction:{customers:"10+ paying customers",revenue:"$5K–$25K/mo",growth:"10–30%",retention:"Tracking, working on it",loi:"Multiple signed agreements",metrics:"78% shift fill rate, NPS 62, 14% nurse churn"},
+  financials:{model:"12-month projection",runway:"6–12 months",burn:"Yes, tracked monthly",unitEconomics:"Calculated",cashflow:"No, burning cash",nonDilutive:"Competition or award winnings"},
+  funding:{raised:"$100K–$500K",seeking:"$1.5M Seed SAFE at $8M cap",capTable:"Angel investors",deck:"Polished deck",story:"Yes, practiced",legalEntity:"Delaware C-Corp with clean cap table",ip:"Mostly assigned",support:"Investor intros, fractional CFO, GTM refinement",timeline:"Targeting Q3 2026 close"},
+};
+
+// ── Scoring ────────────────────────────────────────────────────────
+function calcScore(ans){
+  const sec={};
+  Object.keys(WEIGHTS).forEach(s=>{
+    const qs=Q[s].filter(q=>q.type==="scored");
+    const max=qs.length*3;
+    const earned=qs.reduce((a,q)=>{const v=ans[s]?.[q.id];const i=v!==undefined?q.options.indexOf(v):-1;return a+(i>=0?q.scores[i]:0);},0);
+    sec[s]=max>0?Math.round((earned/max)*100):0;
+  });
+  const total=Object.keys(WEIGHTS).reduce((a,s)=>a+(sec[s]*WEIGHTS[s])/100,0);
+  return{sec,overall:Math.round((total/Object.values(WEIGHTS).reduce((a,b)=>a+b,0))*100)};
+}
+
+// ── Labels & Helpers ───────────────────────────────────────────────
+const rlLabel=s=>s>=80?{label:"VC Ready",color:"#22c55e"}:s>=60?{label:"GTM Ready",color:"#f59e0b"}:s>=40?{label:"Needs Acceleration",color:"#f97316"}:{label:"Early Stage — Build Mode",color:"#ef4444"};
+const phaseOf=s=>s>=80?"Phase 3: Make Them SCALABLE":s>=55?"Phase 2: Make Them FUNDABLE":"Phase 1: Make Them REAL";
+const barColor=(p,t)=>p>=70?t.green:p>=45?t.amber:t.red;
+const safe=v=>{if(!v)return"";if(typeof v==="string")return v;if(typeof v==="object")return v.text||v.summary||v.assessment||JSON.stringify(v);return String(v);};
+
+// ── Validation ─────────────────────────────────────────────────────
+function validate(ans){
+  const co = ans.company || {};
+  const missing = [];
+  if(!co.name?.trim()) missing.push("Company Name");
+  if(!co.founder?.trim()) missing.push("Founder(s)");
+  if(!co.email?.trim()) missing.push("Contact Email");
+  return missing;
+}
+
+// ── Analysis Engine ────────────────────────────────────────────────
+function analyze(ans, scores){
+  const a = ans;
+  const sc = scores.sec;
+  const co = a.company||{};
+  const pr = a.product||{};
+  const mk = a.market||{};
+  const tm = a.team||{};
+  const tr = a.traction||{};
+  const fi = a.financials||{};
+  const fu = a.funding||{};
+  const ov = scores.overall;
+  const name = co.name || "your company";
+
+  const pick = (val, map, fallback="") => map[val] || fallback;
+  const hi = (s) => s >= 70;
+  const lo = (s) => s < 40;
+
+  // ── PRODUCT section ──
+  const productFounder = pick(pr.mvp, {
+    "No MVP yet": "Your product is still in conception — the most important thing you can do right now is get something in front of real users, even if it's rough.",
+    "Prototype only": "A working prototype is real progress. Your next unlock is getting it into users' hands to collect signal before you over-engineer it.",
+    "MVP in testing": "You're doing the right thing — testing before scaling. What you learn in this phase is worth more than any feature you could build right now.",
+    "Live product": "A live product with real users is a genuine differentiator at your stage."
+  }, "Your product development trajectory shows promise.") + " " + pick(pr.tech, {
+    "No, off-the-shelf only": "As you evolve, think about where you can build proprietary logic — that's what creates defensibility investors look for.",
+    "Somewhat differentiated": "You have early differentiation — the goal is to deepen it into something competitors can't easily replicate.",
+    "Proprietary elements": "Proprietary technology is a real moat — make sure your investor narrative leads with it.",
+    "Strong IP / Patents": "Your IP position is a significant asset. Ensure it's fully documented and assigned to the company."
+  }, "") + " " + pick(pr.users, {
+    "Pre-launch (0 users)": "Getting your first users should be your top priority — even 10 real users will teach you more than 6 months of building in isolation.",
+    "1–100 users": "You have early users — now the question is whether they're coming back and what they're telling you about the product.",
+    "100–1,000 users": "Your user base is reaching a meaningful scale where patterns start to emerge — lean into what's driving retention.",
+    "1,000+ users": "1,000+ users is a real traction signal that separates you from the vast majority of early-stage companies."
+  }, "");
+
+  const productSB = pick(pr.mvp, {
+    "No MVP yet": "No product in market — pre-revenue with no validation signal.",
+    "Prototype only": "Prototype only; no user validation data on file.",
+    "MVP in testing": "MVP in active testing; needs user feedback loop to be credible.",
+    "Live product": "Live product is the key credibility marker here."
+  }, "Product maturity is unclear.") + " " + pick(pr.tech, {
+    "No, off-the-shelf only": "Zero defensibility — pure commodity stack.",
+    "Somewhat differentiated": "Marginal tech differentiation; needs a stronger moat narrative.",
+    "Proprietary elements": "Proprietary tech elements present — needs cleaner documentation for diligence.",
+    "Strong IP / Patents": "IP / patent position is a genuine differentiator."
+  }, "") + " Users: " + (pr.users || "unknown") + ".";
+
+  // ── MARKET section ──
+  const marketFounder = pick(mk.discovery, {
+    "None yet": "Customer discovery is step one — you need to talk to at least 5 potential customers before making any GTM decisions. This is the highest-leverage thing you can do right now.",
+    "1–4 conversations": "You've started talking to customers, which is great. Push to 15+ documented conversations — the patterns that emerge will reshape your assumptions.",
+    "5–15 conversations": "Solid customer discovery foundation. Make sure you're documenting the insights and letting them inform your ICP and positioning.",
+    "15+ with documented insights": "Your discovery work is thorough — this gives you a credibility advantage most early-stage founders don't have."
+  }, "") + " " + pick(mk.gtm, {
+    "No GTM plan": "Go-to-market is your highest-leverage area to develop right now — even a focused hypothesis for one channel will sharpen every other decision you make.",
+    "Vague idea": "You have directional clarity on go-to-market. Tightening it to a primary channel with a clear motion will unlock your next phase of growth.",
+    "Documented strategy": "A documented GTM strategy puts you ahead of most companies at your stage — the goal now is to test and iterate against it with real data.",
+    "Executing with results": "You're executing GTM with measurable results — that's exactly the kind of evidence that moves investors from curious to committed."
+  }, "") + " " + pick(mk.icp, {
+    "Not yet": "Defining your ideal customer profile is a foundational move — specificity here makes everything downstream more efficient.",
+    "Broadly defined": "Your ICP is directionally right. Narrowing it to a specific segment will improve conversion and reduce CAC.",
+    "Clearly defined": "A clearly defined ICP is a real strength — it tells investors you understand who you're serving and why.",
+    "Validated with real customers": "ICP validated with real customers is the gold standard — your acquisition thesis is grounded in evidence, not assumptions."
+  }, "");
+
+  const marketSB = pick(mk.discovery, {
+    "None yet": "ZERO customer discovery — major red flag. GTM strategy is ungrounded.",
+    "1–4 conversations": "Minimal discovery (<5 conversations) — insufficient for GTM credibility.",
+    "5–15 conversations": "Adequate discovery volume. Check documentation quality.",
+    "15+ with documented insights": "Strong discovery foundation with documented insights."
+  }, "") + " " + pick(mk.competition, {
+    "Similar to others": "Weak competitive differentiation — the positioning story needs significant work before investor conversations.",
+    "Some differentiation": "Some differentiation present but not yet a clear wedge — needs sharpening.",
+    "Clear differentiators": "Clear competitive differentiators documented — serviceable for early investor conversations.",
+    "Category-defining": "Credible category-defining positioning — strong narrative asset if the market size holds up."
+  }, "") + " TAM research is " + pick(mk.tam, {
+    "No estimate": "absent — a significant credibility gap.",
+    "Rough guess": "thin — bottom-up build needed before serious investor conversations.",
+    "Research-backed estimate": "research-backed — adequate for early-stage conversations.",
+    "Bottom-up + top-down model": "rigorous — strong diligence asset."
+  }, "undocumented.");
+
+  // ── TEAM section ──
+  const techGap = tm.cofounder === "No technical lead" || tm.cofounder === "Outsourced dev";
+  const sideProject = tm.commitment === "Side project" || tm.commitment === "Part-time (transitioning)";
+
+  const teamFounder = (sideProject
+    ? "Investor conversations are significantly harder when the founder isn't full-time — it's the first question most will ask, and anything less than full-time commitment raises execution risk concerns. "
+    : "") +
+    (techGap
+    ? "The technical leadership gap is your most important hire — not because you can't build without it, but because investors pattern-match on founding team composition and it will come up in every conversation. "
+    : "Having " + (tm.cofounder||"technical leadership") + " on your team is a real asset — technical co-founders significantly change investor confidence. ") +
+    pick(tm.priorStartup, {
+      "First-time founder, no startup exp": "As a first-time founder, your learning curve is steeper — but that's exactly why having the right advisors and studio support matters.",
+      "Corporate / industry background": "Your corporate experience brings operational discipline that many founders lack — translate that into your startup's advantage.",
+      "Worked at a startup": "Having seen a startup from the inside gives you pattern recognition that's hard to teach — use those instincts.",
+      "Previously founded a company": "Prior founding experience is a significant credibility signal — investors know you've been through the cycle before."
+    }, "") + " " +
+    pick(tm.domain, {
+      "No relevant experience": "Domain expertise is one area to address through advisors or early hires who can lend credibility to the thesis.",
+      "Some exposure": "Your domain exposure gives you context — lean into any operational experience from adjacent industries as you build your narrative.",
+      "Industry experience": "Your industry experience gives you credibility that most first-time founders in this space don't have.",
+      "Deep domain expertise": "Deep domain expertise is a meaningful differentiator — investors in your space will immediately recognize it and it de-risks the market timing question."
+    }, "");
+
+  const teamSB = (sideProject ? "FOUNDER NOT FULL-TIME — significant execution and commitment risk. " : "") +
+    (techGap
+    ? "No full-time technical co-founder — significant execution risk and a common investor objection that will need to be managed. "
+    : "Technical leadership in place. ") +
+    pick(tm.priorStartup, {
+      "First-time founder, no startup exp": "First-time founder with no startup exposure — coachability assessment is critical.",
+      "Corporate / industry background": "Corporate background — assess whether founder can operate in startup ambiguity.",
+      "Worked at a startup": "Prior startup experience — positive signal for execution.",
+      "Previously founded a company": "Repeat founder — strong credibility signal."
+    }, "") + " " +
+    pick(tm.domain, {
+      "No relevant experience": "Team lacks domain credibility — advisor stack is critical before investor outreach.",
+      "Some exposure": "Marginal domain credibility — needs bolstering.",
+      "Industry experience": "Adequate domain experience.",
+      "Deep domain expertise": "Strong domain expertise — credible founding team narrative."
+    }, "") + " Team size: " + (tm.fulltime||"unknown") + ".";
+
+  // ── TRACTION section ──
+  const hasRevenue = tr.revenue && tr.revenue !== "$0";
+  const hasCustomers = tr.customers && tr.customers !== "No customers";
+  const strongLOI = tr.loi === "Multiple signed agreements";
+  const goodGrowth = tr.growth === "10–30%" || tr.growth === "30%+ MoM";
+
+  const tractionFounder = (hasRevenue && hasCustomers
+    ? `You have paying customers and real revenue — that puts you in a stronger position than the majority of companies that walk through our doors. `
+    : hasCustomers
+    ? `Having customers, even without significant revenue yet, is proof that your solution resonates. The path from here is about monetization, not validation. `
+    : `You're pre-revenue, which means your next milestone is your most important one: getting a paying customer. Everything changes when you have one. `) +
+    (goodGrowth ? `Your growth trajectory is a genuine asset — investors are fundamentally buying a growth story, and yours is moving in the right direction. ` : "") +
+    (strongLOI ? `The signed agreements you have are powerful proof points — bring them into every investor conversation explicitly. ` : "");
+
+  const tractionSB = (hasRevenue
+    ? `Revenue present at ${tr.revenue} MRR. `
+    : `Pre-revenue — no commercial validation. `) +
+    `Growth: ${tr.growth||"unknown"}. ` +
+    `Retention status: ${tr.retention||"unknown"}. ` +
+    (strongLOI ? `Multiple signed agreements — credible demand signal. ` : `LOI position: ${tr.loi||"none"}. `) +
+    (fi.runway === "< 3 months" ? `URGENT: runway under 3 months — fundraising timeline is critical. ` : "");
+
+  // ── FINANCIALS section ──
+  const financialsFounder = pick(fi.runway, {
+    "< 3 months": "Your runway situation requires immediate attention — fundraising or revenue acceleration needs to be your primary focus right now, not product development.",
+    "3–6 months": "With 3-6 months of runway, you're in a position where fundraising needs to be in parallel with everything else, not sequential.",
+    "6–12 months": "Your runway gives you enough space to build and fundraise deliberately — use that advantage.",
+    "12+ months": "12+ months of runway is a real position of strength — it lets you raise on your terms, not out of necessity."
+  }, "") + " " + pick(fi.model, {
+    "No model": "Building a financial model — even a simple one — should be on your 30-day list. Investors will ask, and having one signals operational maturity.",
+    "Basic spreadsheet": "A basic financial model is a starting point. The goal is a 12-month operational model with clear assumptions you can defend.",
+    "12-month projection": "A 12-month projection shows financial discipline — make sure your assumptions are grounded in your actual unit economics.",
+    "3-year model with scenarios": "A 3-year model with scenarios is exactly what later-stage investors need to see — you're ahead of the curve on financial preparation."
+  }, "") + " " + pick(fi.cashflow, {
+    "Fully profitable": "Being profitable gives you a fundamentally different negotiating position — you don't need money, you want it for growth, and investors respect that distinction.",
+    "Profitable on some lines": "Profitability on some lines shows you understand unit economics and can build a sustainable business — that's a strong signal.",
+    "Break-even": "Break-even is a meaningful milestone — it shows the model can work, and growth capital becomes a clear accelerant rather than a lifeline.",
+  }, "") + (fi.nonDilutive && fi.nonDilutive !== "None" ? ` The non-dilutive funding you've secured (${fi.nonDilutive.toLowerCase()}) demonstrates resourcefulness and external validation.` : "");
+
+  const financialsSB = `Runway: ${fi.runway||"unknown"}. Burn awareness: ${fi.burn||"unknown"}. Model depth: ${fi.model||"none"}. Unit economics: ${fi.unitEconomics||"not calculated"}. Cash position: ${fi.cashflow||"unknown"}. Non-dilutive: ${fi.nonDilutive||"none"}. ` +
+    (fi.runway === "< 3 months" ? "CRITICAL — bridge or revenue needed immediately." :
+     fi.runway === "3–6 months" ? "Runway pressure is a factor in deal timing." : "Runway adequate.");
+
+  // ── FUNDING section ──
+  const fundingFounder = pick(fu.deck, {
+    "No deck": "A polished pitch deck is your most immediate tool for investor conversations — it forces you to crystallize your narrative and gives investors something to share internally.",
+    "Draft deck": "Your draft deck is the right place to start. The next iteration should be built around the story of why now, why you, and why this market.",
+    "Polished deck": "A polished deck puts you in position to be in rooms — make sure your data room is ready to follow it.",
+    "Deck + data room ready": "Deck and data room ready is full fundraising readiness — you can move fast when the right investor engagement happens."
+  }, "") + " " + (fu.seeking ? `You're targeting ${fu.seeking} — ` : "") +
+    pick(fu.story, {
+      "Not yet": "developing your investor narrative is as important as any product work right now.",
+      "In development": "your narrative is taking shape. The test is whether you can tell it in 90 seconds compellingly.",
+      "Yes, practiced": "a practiced narrative significantly increases your conversion rate in investor conversations.",
+      "Compelling and tested with investors": "investor-tested narrative is a genuine asset — you know what resonates and what doesn't."
+    }, "");
+
+  const fundingEntity = pick(fu.legalEntity, {
+    "No entity yet": "No legal entity — blocks institutional investment and is a table-stakes issue.",
+    "LLC only": "LLC structure will need to convert to C-Corp before institutional raise — plan for that timeline.",
+    "C-Corp or similar": "C-Corp structure is appropriate — verify Delaware domicile before serious conversations.",
+    "Delaware C-Corp with clean cap table": "Delaware C-Corp with clean cap table is fully institutional-ready."
+  }, "");
+
+  const fundingSB = fundingEntity + " " + pick(fu.deck, {
+    "No deck": "No investor deck — not ready for outreach.",
+    "Draft deck": "Draft deck only — needs polish before serious outreach.",
+    "Polished deck": "Polished deck ready.",
+    "Deck + data room ready": "Full fundraising materials ready — can move immediately."
+  }, "") + ` IP assignment: ${fu.ip||"unknown"}. Cap table: ${fu.capTable||"unknown"}.`;
+
+  // ── STRENGTHS (sorted by section weight) ──
+  const weightedStrengths = [
+    // Traction (25%)
+    {w:25, text: hasRevenue && hasCustomers ? `Real commercial traction with ${tr.customers} and ${tr.revenue} MRR validates your market thesis` : null},
+    {w:25, text: strongLOI ? "Multiple signed agreements demonstrate genuine market demand beyond individual conversations" : null},
+    {w:25, text: goodGrowth ? `${tr.growth} growth rate signals a business with real momentum` : null},
+    // Product (18%)
+    {w:18, text: pr.mvp === "Live product" ? "A live product separates you from idea-stage companies and demonstrates execution capability" : null},
+    {w:18, text: pr.tech === "Proprietary elements" || pr.tech === "Strong IP / Patents" ? "Proprietary technology creates a defensible moat that commodity competitors can't easily replicate" : null},
+    {w:18, text: (pr.users === "100–1,000 users" || pr.users === "1,000+ users") ? `Active user base of ${pr.users} provides real usage data and validation signal` : null},
+    // Market (18%)
+    {w:18, text: mk.gtm === "Executing with results" ? "Active GTM execution with measurable results shows you can acquire customers, not just build product" : null},
+    {w:18, text: mk.icp === "Validated with real customers" ? "ICP validated with real customers means your acquisition strategy is grounded in evidence" : null},
+    {w:18, text: mk.discovery === "15+ with documented insights" ? "Deep customer discovery with 15+ documented conversations is a credibility asset most founders lack" : null},
+    {w:18, text: mk.tam === "Bottom-up + top-down model" ? "Rigorous TAM analysis signals financial sophistication and market awareness" : null},
+    // Team (17%)
+    {w:17, text: tm.cofounder === "Full-time technical co-founder" ? "A full-time technical co-founder de-risks the build and addresses one of the most common investor objections" : null},
+    {w:17, text: tm.domain === "Deep domain expertise" ? "Deep domain expertise gives you an insider's edge on the problem, the customer, and the market dynamics" : null},
+    {w:17, text: tm.priorStartup === "Previously founded a company" ? "Prior founding experience is a powerful credibility signal that changes investor pattern-matching" : null},
+    {w:17, text: !sideProject && tm.commitment === "Full-time with co-founder(s)" ? "Full-time founding team with co-founder commitment signals serious execution capacity" : null},
+    // Financials (12%)
+    {w:12, text: fi.runway === "12+ months" ? "12+ months of runway gives you the ability to be selective and raise from a position of strength" : null},
+    {w:12, text: fi.cashflow === "Fully profitable" || fi.cashflow === "Profitable on some lines" ? "Profitability changes the entire fundraising dynamic — you're choosing to raise, not needing to" : null},
+    {w:12, text: fi.nonDilutive && fi.nonDilutive !== "None" ? "Non-dilutive funding demonstrates resourcefulness and external validation from grant/award evaluators" : null},
+    // Funding (10%)
+    {w:10, text: fu.legalEntity === "Delaware C-Corp with clean cap table" ? "Clean legal structure and cap table means zero friction when institutional investors do diligence" : null},
+  ].filter(s=>s.text).sort((a,b)=>b.w-a.w);
+
+  const weightedGaps = [
+    // Traction (25%)
+    {w:25, text: !hasRevenue ? "No revenue yet means you're asking investors to fund a thesis, not a business — the faster you get to a first dollar, the stronger your position" : null},
+    {w:25, text: tr.retention === "Not tracking" ? "Not tracking retention means you don't know if your product is actually working — this is a critical blind spot to close" : null},
+    {w:25, text: lo(sc.traction) ? "Traction signal is too thin to support a raise at most institutional funds — building more proof points is the priority" : null},
+    // Product (18%)
+    {w:18, text: pr.feedback === "No users yet" ? "No user feedback means you're building on assumptions — getting in front of potential customers is more valuable than any feature right now" : null},
+    {w:18, text: pr.users === "Pre-launch (0 users)" && pr.mvp !== "No MVP yet" ? "You have a product but zero users — distribution is now more important than development" : null},
+    // Market (18%)
+    {w:18, text: mk.discovery === "None yet" ? "Zero customer discovery conversations is a critical gap — you cannot build GTM strategy without talking to real potential customers" : null},
+    {w:18, text: lo(sc.market) ? "Go-to-market strategy needs significant development — a vague plan is as risky as no plan when capital is on the line" : null},
+    {w:18, text: mk.competition === "Similar to others" ? "Competitive differentiation is weak — you need a sharper answer to why you will win in this market" : null},
+    // Team (17%)
+    {w:17, text: techGap ? "Technical co-founder or dedicated CTO is the highest-leverage hire — it changes the team narrative in investor conversations" : null},
+    {w:17, text: sideProject ? "Founder is not yet full-time — this is a fundamental concern for investors and limits the pace of execution" : null},
+    {w:17, text: tm.advisors === "None" ? "No formal advisors means you're missing outside perspective and the credibility signal that an advisory board provides investors" : null},
+    // Financials (12%)
+    {w:12, text: fi.model === "No model" ? "No financial model means you can't defend your raise amount or use of proceeds — investors will ask and expect a credible answer" : null},
+    {w:12, text: fi.runway === "< 3 months" ? "Runway under 3 months is your most urgent constraint — everything else is secondary to extending it" : null},
+    // Funding (10%)
+    {w:10, text: fu.deck === "No deck" || fu.deck === "Draft deck" ? "Investor materials aren't ready — you need a polished deck before you can be in serious conversations" : null},
+    {w:10, text: fu.legalEntity === "No entity yet" || fu.legalEntity === "LLC only" ? "Legal entity structure needs to be resolved — this blocks institutional investment" : null},
+  ].filter(g=>g.text).sort((a,b)=>b.w-a.w);
+
+  const topStrengths = weightedStrengths.slice(0,3).map(s=>s.text);
+  const topGaps = weightedGaps.slice(0,3).map(g=>g.text);
+
+  // No more generic filler — if fewer than 3, show what you have
+  const finalStrengths = topStrengths.length > 0 ? topStrengths : ["Willingness to go through a rigorous structured assessment is itself a positive signal of founder coachability"];
+  const finalGaps = topGaps.length > 0 ? topGaps : ["Complete the full assessment to receive a detailed gap analysis"];
+
+  // ── NARRATIVE ──
+  const narrativeFounder = `Your investor story is fundamentally about ${co.description||"a problem worth solving"} in a market that's ready for a better solution. ` +
+    (hasRevenue && goodGrowth
+      ? `The combination of real revenue and strong growth is your headline — lead with the traction, then tell the vision.`
+      : hasCustomers
+      ? `Early customers are your proof of concept — build your narrative around their pain, your solution, and the gap you're closing.`
+      : `At your stage, the narrative is about the founder-market fit and the urgency of the problem — make investors feel why this has to exist now.`);
+
+  const narrativeSB = `${name} is positioned as ${co.description||"a venture-stage company"} in ${co.industry||"its sector"}. ` +
+    (co.louisiana === "Founded / HQ'd in Louisiana" ? "Louisiana-based — aligns with SB thesis and LED ecosystem. " : co.louisiana === "LA-based team member(s)" ? "Partial LA presence. " : "No Louisiana connection — assess ecosystem fit. ") +
+    (hasRevenue
+      ? `Commercial traction at ${tr.revenue} MRR with ${tr.growth} growth is the strongest element of the pitch.`
+      : `Pre-revenue stage means the investment thesis rests almost entirely on team, market, and product vision — all of which need to be airtight.`);
+
+  // ── 30/60/90 ACTIONS ──
+  const urgentRunway = fi.runway === "< 3 months";
+  const needsDeck = fu.deck === "No deck" || fu.deck === "Draft deck";
+  const needsEntity = fu.legalEntity === "No entity yet";
+  const needsTech = techGap;
+  const noModel = fi.model === "No model" || fi.model === "Basic spreadsheet";
+  const noDiscovery = mk.discovery === "None yet" || mk.discovery === "1–4 conversations";
+
+  const actionsFounder = [
+    // 30-day
+    urgentRunway
+      ? "Immediately identify bridge funding options or revenue-generating activities — your runway is your most urgent constraint and it must be addressed before anything else."
+      : needsEntity
+      ? "Form your legal entity (Delaware C-Corp) this month — it's a blocking issue for any institutional investment and takes less than a week with proper counsel."
+      : noDiscovery
+      ? "Conduct at least 10 structured customer discovery conversations in the next 30 days — document every insight. This is the foundation everything else is built on."
+      : needsDeck
+      ? "Build your investor pitch deck with a clear problem, solution, traction, and ask — this is your primary tool for the next 6 months."
+      : noModel
+      ? "Build a 12-month financial model with clear revenue assumptions, burn rate, and use of proceeds — investors will expect it and it will sharpen your own thinking."
+      : "Identify your top 20 target investors and build a warm introduction pipeline through advisors, existing customers, or your network.",
+    // 60-day
+    needsTech && !urgentRunway
+      ? "Begin the search for a technical co-founder or senior technical hire — this is your most important team gap and it takes longer to fill than founders expect."
+      : sideProject
+      ? "Develop a clear timeline to go full-time — investors need to see founder commitment, and this question will come up in every conversation."
+      : tr.retention === "Not tracking"
+      ? "Implement basic retention tracking and establish your retention baseline — you need to be able to answer churn questions in investor conversations."
+      : lo(sc.market)
+      ? "Develop a focused go-to-market strategy with a primary channel, a secondary channel, and metrics for each — vague GTM is a common deal-killer."
+      : "Begin soft conversations with 5-10 angel investors or micro-VCs to pressure-test your narrative and collect feedback before going to institutional funds.",
+    // 90-day
+    ov >= 60
+      ? "Close your first investor commitments and use that momentum to build urgency in subsequent conversations — social proof accelerates rounds significantly."
+      : ov >= 40
+      ? "Achieve one concrete milestone that materially changes your investor narrative — a new customer, a signed LOI, a product launch, or a key hire."
+      : "Focus entirely on getting to your first paying customer or first signed agreement — that single data point will change every conversation you have."
+  ];
+
+  const actionsSB = [
+    urgentRunway
+      ? "URGENT: Assess bridge options immediately. Runway under 3 months limits deal structuring flexibility significantly."
+      : `Initial SB engagement call to validate founder-market fit and assess coachability. Score ${ov}/100 warrants ${ov>=60?"a full diligence process":"a discovery conversation before committing resources"}.`,
+    needsTech
+      ? "Technical co-founder recruitment should be a condition of full engagement — address this gap before investor outreach begins."
+      : noDiscovery
+      ? "Customer discovery sprint is prerequisite — current discovery depth is insufficient for credible GTM or investor narrative."
+      : lo(sc.traction)
+      ? "Traction-building sprint before fundraising — current proof points are insufficient for institutional audiences."
+      : "GTM strategy refinement and investor materials review — position for a focused raise in the next 90 days.",
+    ov >= 60
+      ? `Introduce to 3-5 aligned seed investors from the SB network. ${name} is at the right stage for warm institutional conversations.`
+      : ov >= 40
+      ? `Enroll in Phase 2 (Make Them FUNDABLE) program. Target re-assessment in 60 days with clear milestones for investor readiness.`
+      : `Phase 1 (Make Them REAL) engagement recommended. Define 3 validation milestones before any capital raise activity.`
+  ];
+
+  // ── DEAL VERDICT ──
+  const dealVerdict = ov >= 70
+    ? `Accept — ${name} has the traction, team, and product foundation to support a warm investor introduction within 90 days.`
+    : ov >= 50
+    ? `Watch — ${name} shows real potential but has 2-3 specific gaps that must close before SB should be putting its network behind it.`
+    : ov >= 35
+    ? `Watch — Early stage with an interesting thesis; recommend Phase 1 engagement to assess founder quality and coachability before deeper commitment.`
+    : `Pass on investment facilitation for now — ${name} needs significant foundational work before it's appropriate for investor conversations. Consider Phase 1 Readiness Package.`;
+
+  // ── PACKAGE & TERMS (referencing config, not hardcoded) ──
+  const sbPackage = ov >= 65
+    ? "Fundraising & Traction Package — the company has enough foundational work done and needs investor positioning, narrative refinement, and warm introductions."
+    : ov >= 40
+    ? "Readiness + Fundraising combo — start with 30 days of GTM and materials work before transitioning to active investor outreach support."
+    : "Readiness Package only — foundational business model, GTM strategy, and investor materials need to be built before any capital raise activity is appropriate.";
+
+  const sbTerms = ov >= 65
+    ? `Suggested: ${ENGAGEMENT_CONFIG.fundraisingPackage.equityRange} equity or ${ENGAGEMENT_CONFIG.fundraisingPackage.feeRange} engagement fee; success fee of ${ENGAGEMENT_CONFIG.fundraisingPackage.successFee}.`
+    : `Suggested: ${ENGAGEMENT_CONFIG.readinessPackage.feeRange} with optional equity kicker (${ENGAGEMENT_CONFIG.readinessPackage.equityKicker}) if company continues to Fundraising Package.`;
+
+  // ── FOUNDER RECOMMENDATION ──
+  const recommendationFounder = ov >= 70
+    ? `Silicon Bayou is ready to work alongside you actively — you have the foundation, and the goal now is to put the right capital behind it.`
+    : ov >= 50
+    ? `Silicon Bayou sees real potential in ${name} and wants to build toward a fundable position together — the work ahead is specific and achievable.`
+    : `Silicon Bayou's role right now is to help you build the strongest possible foundation — the companies that do this work before fundraising raise faster and on better terms.`;
+
+  const recommendationSB = ov >= 65
+    ? `Recommend full engagement — ${name} is a credible addition to the SB active portfolio pipeline.`
+    : ov >= 40
+    ? `Conditional engagement recommended — set clear 60-day milestones and reassess before investor introductions.`
+    : `Phase 1 only — do not commit SB investor relationships until foundational gaps are addressed.`;
+
+  // ── SECTIONS ──
+  const founderSections = { product: productFounder, market: marketFounder, team: teamFounder, traction: tractionFounder, financials: financialsFounder, funding: fundingFounder };
+  const sbSections = { product: productSB, market: marketSB, team: teamSB, traction: tractionSB, financials: financialsSB, funding: fundingSB };
+
+  // ── SUMMARY ──
+  const summaryFounder =
+    (ov >= 65
+      ? `Your overall readiness score of ${ov}/100 reflects a business with genuine momentum — the work ahead is about positioning and capital, not validation.`
+      : ov >= 45
+      ? `Your overall readiness score of ${ov}/100 reflects a business with a solid thesis and clear areas of focus — closing those gaps is the work Silicon Bayou is here to help with.`
+      : `Your overall readiness score of ${ov}/100 reflects an early-stage business with real potential — the foundational work you do in the next 60-90 days will define what the next 12 months look like.`);
+
+  const summarySB = `${name} (${co.stage}, ${co.industry}) scored ${ov}/100 overall with notable ${
+    Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>SLABELS[k]).join(" and ")
+  } strengths. LA connection: ${co.louisiana||"unknown"}. Referral: ${co.referral||"unknown"}. ` +
+    (ov >= 65
+      ? `Deal quality is sufficient for SB investor network engagement — recommend active pipeline inclusion.`
+      : ov >= 40
+      ? `Company shows potential but is not yet investor-ready — structured acceleration is the appropriate next step.`
+      : `Pre-investable at current state — Phase 1 engagement only until foundational issues are resolved.`);
+
+  const verdictFounder = ov >= 70
+    ? `You're building something real, and Silicon Bayou wants to help you take it to the next level.`
+    : ov >= 50
+    ? `You have the right instincts and the right problem — now it's about building the proof points that turn belief into investment.`
+    : `Every great company starts somewhere, and the clarity you gain from this process is the most valuable thing you can walk away with.`;
+
+  const verdictSB = ov >= 70
+    ? `Strong deal — warrants full SB resource commitment and investor introduction.`
+    : ov >= 50
+    ? `Promising but incomplete — structured engagement needed before SB reputation is put behind it.`
+    : `Too early for investor facilitation — Readiness Package is the right entry point.`;
+
+  // ── NEXT STEPS EMAIL TO FOUNDER ──
+  const founderName = (co.founder||"").split(/[,&]/)[0].trim().split(" ")[0] || "there";
+  const phase = phaseOf(ov);
+  const topAction = actionsFounder[0] || "We'll outline specific next steps during our conversation.";
+
+  const founderEmail = {
+    subject: `${name} + Silicon Bayou — Next Steps`,
+    body: ov >= 65
+      ? `Hi ${founderName},\n\nThank you for completing the Silicon Bayou Founder Assessment. We've reviewed your submission and we're impressed by what you're building with ${name}.\n\nYour readiness score of ${ov}/100 places you in ${phase} — which means you have the foundation to move into active fundraising support.\n\nHere's what we'd like to do next:\n\n1. Schedule a 30-minute call to walk through your full assessment results and discuss how Silicon Bayou can support your raise.\n2. Review your pitch deck and investor materials together.\n3. Begin mapping your target investor list from our network.\n\nYour most immediate priority based on our analysis: ${topAction}\n\nWould any time this week or next work for an introductory call? Feel free to reply directly to this email.\n\nLooking forward to building alongside you.\n\nBest,\nThe Silicon Bayou Team`
+      : ov >= 40
+      ? `Hi ${founderName},\n\nThank you for completing the Silicon Bayou Founder Assessment. We appreciate the thought you put into your responses, and we're excited about the potential we see in ${name}.\n\nYour readiness score of ${ov}/100 places you in ${phase}. You have a strong thesis — and there are a few specific areas where focused work over the next 60-90 days will meaningfully strengthen your position with investors.\n\nHere's what we'd like to do next:\n\n1. Schedule a 30-minute call to walk through your full assessment and discuss the areas with the highest leverage.\n2. Outline a focused roadmap to close the gaps we've identified.\n3. Determine the right Silicon Bayou engagement package for where you are today.\n\nThe most important thing to focus on right now: ${topAction}\n\nWould any time this week or next work for an introductory call? Reply directly and we'll get something on the calendar.\n\nWe're here to help you build — that's exactly why Silicon Bayou exists.\n\nBest,\nThe Silicon Bayou Team`
+      : `Hi ${founderName},\n\nThank you for completing the Silicon Bayou Founder Assessment. We appreciate you taking the time to walk through your business in detail — that kind of rigor is a good sign.\n\nYour readiness score of ${ov}/100 places you in ${phase}. This is where many of the strongest companies start — the foundational work you do now will define what the next 12 months look like.\n\nHere's what we'd like to do next:\n\n1. Schedule a 30-minute introductory call to walk through your assessment results.\n2. Identify the 2-3 highest-leverage areas to focus on in the next 60 days.\n3. Explore whether Silicon Bayou's Readiness Package is the right fit for your stage.\n\nThe single most important thing right now: ${topAction}\n\nWould any time this week or next work for a call? Just reply directly.\n\nEvery great company starts somewhere. We'd love to be part of your journey.\n\nBest,\nThe Silicon Bayou Team`
+  };
+
+  return {
+    founder: {
+      summary: summaryFounder,
+      verdict: verdictFounder,
+      strengths: finalStrengths,
+      gaps: finalGaps,
+      sections: founderSections,
+      narrative: narrativeFounder,
+      actions: actionsFounder,
+      recommendation: recommendationFounder,
+    },
+    sb: {
+      summary: summarySB,
+      verdict: verdictSB,
+      strengths: finalStrengths,
+      gaps: finalGaps,
+      sections: sbSections,
+      narrative: narrativeSB,
+      actions: actionsSB,
+      recommendation: recommendationSB,
+      dealVerdict,
+      package: sbPackage,
+      terms: sbTerms,
+      founderEmail,
+    }
+  };
+}
+
+// ── UI Components ──────────────────────────────────────────────────
+function Logo(){
+  return(
+    <svg width="36" height="36" viewBox="0 0 36 36">
+      <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+      <text x="18" y="23" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700" fontFamily="'Barlow Semi Condensed',Barlow,sans-serif">SB</text>
+    </svg>
+  );
+}
+
+function Header({t,dark,onToggle}){
+  return(
+    <div style={{background:t.surface,borderBottom:`1px solid ${t.border}`,padding:"0 20px",position:"sticky",top:0,zIndex:100}}>
+      <div style={{maxWidth:900,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:58}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,color:t.gold}}>
+          <Logo/>
+          <div>
+            <div style={{fontFamily:"'Barlow Semi Condensed',Barlow,sans-serif",fontSize:14,fontWeight:700,color:t.gold,letterSpacing:"0.08em",textTransform:"uppercase"}}>Silicon Bayou</div>
+            <div style={{fontSize:9,color:t.muted,letterSpacing:"0.14em",textTransform:"uppercase",fontFamily:"Manrope,sans-serif"}}>Venture Studio</div>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <div style={{fontSize:10,letterSpacing:"0.1em",color:t.muted,padding:"4px 12px",border:`1px solid ${t.border}`,borderRadius:20,textTransform:"uppercase",fontFamily:"Manrope,sans-serif"}}>Founder Intake</div>
+          <button onClick={onToggle} style={{background:t.surface2,border:`1px solid ${t.border}`,borderRadius:20,padding:"5px 14px",fontSize:12,color:t.text,cursor:"pointer",fontFamily:"Manrope,sans-serif"}}>{dark?"☀ Light":"🌙 Dark"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Webhook Configuration ──────────────────────────────────────────
+// Replace this URL with your deployed Google Apps Script Web App URL
+// See sb-intake-webhook.gs for setup instructions
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyP9HI7i-MCcdly1xAvX46ZHDGmcQEJw1jepax75VnVcu5EOd5OscXdMHMP1-szawGC/exec";
+
+// ── Main App ───────────────────────────────────────────────────────
+function App(){
+  const[dark,setDark]=useState(true);
+  const[step,setStep]=useState(-1);
+  const[answers,setAnswers]=useState({});
+  const[result,setResult]=useState(null);
+  const[scores,setScores]=useState(null);
+  const[err,setErr]=useState(null);
+  const[validationErr,setValidationErr]=useState(null);
+  const[webhookStatus,setWebhookStatus]=useState(null); // "sending" | "sent" | "failed"
+
+  const t=dark?DARK:LIGHT;
+  const set=(sec,id,v)=>setAnswers(p=>({...p,[sec]:{...(p[sec]||{}),[id]:v}}));
+  const nav=d=>setStep(s=>s+d);
+  const date=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+
+  const FONT_BODY = "Manrope,sans-serif";
+  const FONT_DISPLAY = "'Barlow Semi Condensed',Barlow,sans-serif";
+
+  const inp={width:"100%",background:t.surface2,border:`1px solid ${t.border}`,borderRadius:6,color:t.text,fontFamily:FONT_BODY,fontSize:14,padding:"12px 16px",outline:"none",boxSizing:"border-box",marginTop:6};
+  const goldBtn=(extra)=>({background:`linear-gradient(135deg,${t.gold},${t.goldDim})`,color:"#130702",border:"none",borderRadius:6,padding:"13px 26px",fontSize:13,fontWeight:700,letterSpacing:"0.05em",cursor:"pointer",fontFamily:FONT_BODY,...(extra||{})});
+  const outBtn=(extra)=>({background:"transparent",color:t.gold,border:`1px solid ${t.borderHov}`,borderRadius:6,padding:"11px 20px",fontSize:12,fontWeight:600,cursor:"pointer",fontFamily:FONT_BODY,...(extra||{})});
+
+  function handleSubmit(){
+    const missing = validate(answers);
+    if(missing.length > 0){
+      setValidationErr(`Please complete required fields: ${missing.join(", ")}`);
+      setStep(0);
+      return;
+    }
+    setValidationErr(null);
+    const s=calcScore(answers);
+    setScores(s);setErr(null);setResult(null);setWebhookStatus("sending");
+    try{
+      const analysis = analyze(answers,s);
+      setResult(analysis);
+
+      // Send internal report to SB team via webhook using hidden form + iframe
+      // This avoids CORS issues entirely — the form submits to the Apps Script URL
+      // and the response loads in a hidden iframe the user never sees
+      if(WEBHOOK_URL && !WEBHOOK_URL.includes("YOUR_")){
+        try {
+          const payload = {
+            company: answers.company || {},
+            scores: s,
+            sb: analysis.sb,
+            date: new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}),
+          };
+
+          // Create hidden iframe as form target
+          let iframe = document.getElementById("sb-webhook-frame");
+          if(!iframe){
+            iframe = document.createElement("iframe");
+            iframe.id = "sb-webhook-frame";
+            iframe.name = "sb-webhook-frame";
+            iframe.style.display = "none";
+            document.body.appendChild(iframe);
+          }
+
+          // Create hidden form
+          let form = document.getElementById("sb-webhook-form");
+          if(form) form.remove();
+          form = document.createElement("form");
+          form.id = "sb-webhook-form";
+          form.method = "POST";
+          form.action = WEBHOOK_URL;
+          form.target = "sb-webhook-frame";
+          form.style.display = "none";
+
+          // Add payload as hidden input
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "payload";
+          input.value = JSON.stringify(payload);
+          form.appendChild(input);
+
+          document.body.appendChild(form);
+          form.submit();
+
+          setWebhookStatus("sent");
+        } catch(webhookErr) {
+          console.error("Webhook error:", webhookErr);
+          setWebhookStatus("failed");
+        }
+      } else {
+        setWebhookStatus(null);
+      }
+    }
+    catch(e){ setErr(e.message||"Unknown error"); }
+  }
+
+  function reset(){ setStep(-1);setAnswers({});setResult(null);setScores(null);setErr(null);setValidationErr(null);setWebhookStatus(null); }
+
+  // ERROR
+  if(err){
+    return(
+      <div style={{minHeight:"100vh",background:t.bg,fontFamily:FONT_BODY}}>
+        <Header t={t} dark={dark} onToggle={()=>setDark(d=>!d)}/>
+        <div style={{maxWidth:560,margin:"80px auto",padding:"0 24px",textAlign:"center"}}>
+          <div style={{fontSize:44,marginBottom:16}}>⚠️</div>
+          <div style={{fontFamily:FONT_DISPLAY,fontSize:26,fontWeight:700,color:t.text,marginBottom:16}}>Analysis Failed</div>
+          <div style={{background:"rgba(239,68,68,0.08)",border:"1px solid rgba(239,68,68,0.3)",borderRadius:8,padding:"16px 20px",color:t.red,fontSize:12,lineHeight:1.7,marginBottom:24,textAlign:"left",wordBreak:"break-all",fontFamily:"monospace"}}>{err}</div>
+          <div style={{display:"flex",gap:10,justifyContent:"center",flexWrap:"wrap"}}>
+            <button style={goldBtn()} onClick={handleSubmit}>↺ Retry</button>
+            <button style={outBtn()} onClick={()=>{setErr(null);setStep(SECTIONS.length-1);}}>← Back to Form</button>
+            <button style={outBtn()} onClick={reset}>Start Over</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── RESULTS ──
+  if(result&&scores){
+    const co=answers.company||{};
+    const f=result.founder||{};
+    const sb=result.sb||{};
+    const rl=rlLabel(scores.overall);
+    const sc2=scores.overall>=70?t.green:scores.overall>=45?t.amber:t.red;
+    const Card=({children,style:s})=>(<div style={{background:t.surface,border:`1px solid ${t.border}`,borderRadius:8,padding:"22px 24px",marginBottom:16,...(s||{})}}>{children}</div>);
+    const Lbl=({c,children})=>(<div style={{fontSize:10,letterSpacing:".14em",textTransform:"uppercase",color:c||t.gold,marginBottom:8,fontFamily:FONT_BODY}}>{children}</div>);
+
+    return(
+      <div style={{minHeight:"100vh",background:t.bg,fontFamily:FONT_BODY,color:t.text}}>
+
+        <Header t={t} dark={dark} onToggle={()=>setDark(d=>!d)}/>
+        <div style={{maxWidth:900,margin:"0 auto",padding:"36px 20px"}}>
+
+          {/* Hero */}
+          <div style={{textAlign:"center",marginBottom:36}}>
+            <div style={{fontSize:10,letterSpacing:".2em",textTransform:"uppercase",color:t.gold,marginBottom:10,fontFamily:FONT_BODY}}>{date} · Silicon Bayou Assessment</div>
+            <div style={{fontFamily:FONT_DISPLAY,fontSize:32,fontWeight:700,color:t.text,marginBottom:4}}>{co.name}</div>
+            <div style={{fontSize:13,color:t.muted,marginBottom:28,fontFamily:FONT_BODY}}>{co.industry} · {co.stage} · {co.founder}</div>
+
+            <div style={{position:"relative",width:160,height:160,margin:"0 auto 20px"}}>
+              <svg width="160" height="160" viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="68" fill="none" stroke={t.surface2} strokeWidth="10"/>
+                <circle cx="80" cy="80" r="68" fill="none" stroke={sc2} strokeWidth="10"
+                  strokeDasharray={`${2*Math.PI*68*scores.overall/100} ${2*Math.PI*68*(1-scores.overall/100)}`}
+                  strokeDashoffset={2*Math.PI*68*0.25} strokeLinecap="round"/>
+              </svg>
+              <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+                <span style={{fontFamily:FONT_DISPLAY,fontSize:46,fontWeight:700,color:sc2,lineHeight:1}}>{scores.overall}</span>
+                <span style={{fontSize:12,color:t.muted}}>/ 100</span>
+              </div>
+            </div>
+
+            <div style={{display:"inline-block",padding:"7px 22px",borderRadius:20,fontSize:12,fontWeight:700,letterSpacing:".08em",background:`${rl.color}18`,border:`1px solid ${rl.color}50`,color:rl.color,marginBottom:22}}>{rl.label}</div>
+
+            <div style={{background:t.surface,border:`1px solid ${t.borderHov}`,borderRadius:8,padding:"16px 24px",maxWidth:500,margin:"0 auto 28px",textAlign:"left"}}>
+              <div style={{fontSize:10,letterSpacing:".14em",textTransform:"uppercase",color:t.gold,marginBottom:6}}>Your Silicon Bayou Path</div>
+              <div style={{fontFamily:FONT_DISPLAY,fontSize:18,fontWeight:700,color:t.text}}>{phaseOf(scores.overall)}</div>
+            </div>
+
+            {webhookStatus === "sent" && (
+              <div style={{fontSize:11,color:t.green,marginBottom:12}}>✓ Your assessment has been submitted to the Silicon Bayou team.</div>
+            )}
+            {webhookStatus === "failed" && (
+              <div style={{fontSize:11,color:t.amber,marginBottom:12}}>Your results are saved. Our team will review your assessment shortly.</div>
+            )}
+          </div>
+
+          {/* Summary */}
+          <Card>
+            <Lbl>Your Assessment Summary</Lbl>
+            <div style={{fontSize:14,color:t.textDim,lineHeight:1.8,marginBottom:12}}>{safe(f.summary)}</div>
+            <div style={{borderTop:`1px solid ${t.border}`,paddingTop:12,fontFamily:FONT_DISPLAY,fontSize:15,fontWeight:600,color:t.textDim,fontStyle:"italic"}}>"{safe(f.verdict)}"</div>
+          </Card>
+
+          {/* Score cards */}
+          <div style={{marginBottom:16}}>
+            <div style={{fontFamily:FONT_DISPLAY,fontSize:20,fontWeight:700,color:t.text,marginBottom:12}}>Readiness by Area</div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))",gap:12}}>
+              {Object.keys(WEIGHTS).map(s=>{
+                const p=scores.sec[s]||0,bc=barColor(p,t);
+                return(
+                  <div key={s} style={{background:t.surface,border:`1px solid ${t.border}`,borderRadius:8,padding:"16px 18px"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:8,fontSize:10,letterSpacing:".07em",textTransform:"uppercase"}}>
+                      <span style={{color:t.muted}}>{SLABELS[s]}</span>
+                      <span style={{color:bc,fontWeight:700}}>{p}%</span>
+                    </div>
+                    <div style={{height:4,background:t.surface2,borderRadius:2,marginBottom:10}}>
+                      <div style={{height:"100%",width:`${p}%`,background:bc,borderRadius:2}}/>
+                    </div>
+                    <div style={{fontSize:12,color:t.muted,lineHeight:1.6}}>{safe(f.sections?.[s])}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Strengths & Gaps */}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:16}}>
+            <Card style={{marginBottom:0}}>
+              <Lbl c={t.green}>✓ Your Strengths</Lbl>
+              {(f.strengths||[]).map((s,i)=>(
+                <div key={i} style={{display:"flex",gap:8,padding:"8px 0",borderBottom:`1px solid ${t.border}`,fontSize:13,color:t.textDim,lineHeight:1.55}}>
+                  <span style={{color:t.green,flexShrink:0}}>→</span>{safe(s)}
+                </div>
+              ))}
+            </Card>
+            <Card style={{marginBottom:0}}>
+              <Lbl c={t.amber}>⚡ Growth Opportunities</Lbl>
+              {(f.gaps||[]).map((g,i)=>(
+                <div key={i} style={{display:"flex",gap:8,padding:"8px 0",borderBottom:`1px solid ${t.border}`,fontSize:13,color:t.textDim,lineHeight:1.55}}>
+                  <span style={{color:t.amber,flexShrink:0}}>→</span>{safe(g)}
+                </div>
+              ))}
+            </Card>
+          </div>
+
+          {/* Investor narrative */}
+          <Card>
+            <Lbl>Your Investor Story</Lbl>
+            <div style={{fontFamily:FONT_DISPLAY,fontSize:18,fontWeight:700,color:t.text,marginBottom:10}}>How to Tell Your Story</div>
+            <div style={{fontSize:13,color:t.textDim,lineHeight:1.8}}>{safe(f.narrative)}</div>
+          </Card>
+
+          {/* 30/60/90 */}
+          <Card>
+            <Lbl>Your 90-Day Roadmap with Silicon Bayou</Lbl>
+            {(f.actions||[]).map((a,i)=>(
+              <div key={i} style={{display:"flex",gap:14,marginBottom:14,alignItems:"flex-start"}}>
+                <div style={{background:`${t.gold}15`,border:`1px solid ${t.gold}30`,borderRadius:4,padding:"5px 12px",fontSize:9,fontWeight:700,letterSpacing:".1em",color:t.gold,whiteSpace:"nowrap",flexShrink:0}}>
+                  {["30 DAYS","60 DAYS","90 DAYS"][i]||`STEP ${i+1}`}
+                </div>
+                <div style={{fontSize:13,color:t.textDim,lineHeight:1.7,paddingTop:4}}>{safe(a)}</div>
+              </div>
+            ))}
+            <div style={{borderTop:`1px solid ${t.border}`,paddingTop:14,marginTop:4}}>
+              <Lbl>Silicon Bayou's Commitment to You</Lbl>
+              <div style={{fontSize:13,color:t.text,lineHeight:1.7,fontWeight:500}}>{safe(f.recommendation)}</div>
+            </div>
+          </Card>
+
+          {/* CTA */}
+          <div style={{background:dark?"rgba(215,184,120,.04)":"rgba(134,98,68,.04)",border:`1px solid ${t.borderHov}`,borderRadius:10,padding:"32px",textAlign:"center"}}>
+            <div style={{fontFamily:FONT_DISPLAY,fontSize:22,fontWeight:700,color:t.text,marginBottom:8}}>Ready to move forward?</div>
+            <div style={{fontSize:13,color:t.muted,marginBottom:22,lineHeight:1.7}}>Your assessment is complete. The Silicon Bayou team has received your results and will follow up within 48 hours to schedule your validation call.</div>
+            <button style={outBtn()} onClick={reset}>+ Submit Another Company</button>
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  // ── LANDING ──
+  if(step===-1){
+    return(
+      <div style={{minHeight:"100vh",background:t.bg,fontFamily:FONT_BODY,color:t.text}}>
+        <Header t={t} dark={dark} onToggle={()=>setDark(d=>!d)}/>
+        <div style={{maxWidth:660,margin:"0 auto",padding:"80px 24px",textAlign:"center"}}>
+          <div style={{fontSize:10,letterSpacing:".22em",textTransform:"uppercase",color:t.gold,marginBottom:16}}>Silicon Bayou Venture Studio</div>
+          <div style={{fontFamily:FONT_DISPLAY,fontSize:40,fontWeight:700,color:t.text,lineHeight:1.2,marginBottom:16}}>Founder Assessment</div>
+          <div style={{fontSize:15,color:t.muted,lineHeight:1.8,maxWidth:480,margin:"0 auto 40px"}}>Tell us about your company. Our assessment will analyze your readiness across 7 dimensions and show you exactly where you stand — and how Silicon Bayou can accelerate your growth.</div>
+          <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",marginBottom:14}}>
+            <button style={goldBtn({fontSize:15,padding:"15px 40px"})} onClick={()=>setStep(0)}>Begin Assessment →</button>
+            <button style={outBtn()} onClick={()=>{setAnswers(TEST_ANSWERS);setStep(0);}}>⚡ Pre-fill Demo</button>
+          </div>
+          <div style={{fontSize:11,color:t.subtle}}>7 sections · ~10 minutes · Analyzed instantly · Confidential</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginTop:48,maxWidth:560,margin:"48px auto 0"}}>
+            {[["🌱 Make Them REAL","Validate your idea and structure the business"],["📈 Make Them FUNDABLE","Build investor-ready traction and narrative"],["🚀 Make Them SCALABLE","Grow with capital and a full ecosystem behind you"]].map(([title,desc])=>(
+              <div key={title} style={{background:t.surface,border:`1px solid ${t.border}`,borderRadius:8,padding:"18px 16px",textAlign:"left"}}>
+                <div style={{fontSize:11,color:t.gold,marginBottom:6,fontWeight:600}}>{title}</div>
+                <div style={{fontSize:11,color:t.muted,lineHeight:1.6}}>{desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── FORM STEPS ──
+  const sec=SECTIONS[step];
+  const isLast=step===SECTIONS.length-1;
+  const co2=answers.company||{};
+
+  return(
+    <div style={{minHeight:"100vh",background:t.bg,fontFamily:FONT_BODY,color:t.text}}>
+      <Header t={t} dark={dark} onToggle={()=>setDark(d=>!d)}/>
+
+      {/* Section nav */}
+      <div style={{background:t.surface,borderBottom:`1px solid ${t.border}`}}>
+        <div style={{maxWidth:900,margin:"0 auto",display:"flex",overflowX:"auto"}}>
+          {SECTIONS.map((s,i)=>(
+            <div key={s.id} onClick={()=>setStep(i)}
+              style={{flex:"0 0 auto",padding:"10px 12px",textAlign:"center",fontSize:10,letterSpacing:".05em",textTransform:"uppercase",color:i===step?t.gold:i<step?t.goldDim:t.subtle,borderBottom:`2px solid ${i===step?t.gold:i<step?t.goldDim+"80":"transparent"}`,cursor:"pointer",transition:"all .2s",minWidth:76}}>
+              <span style={{display:"block",fontSize:16,marginBottom:3}}>{s.icon}</span>{s.label}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{maxWidth:680,margin:"0 auto",padding:"36px 20px"}}>
+        <div style={{fontFamily:FONT_DISPLAY,fontSize:26,fontWeight:700,color:t.text,marginBottom:4}}>{sec.label}</div>
+        <div style={{fontSize:12,color:t.muted,marginBottom:28}}>Step {step+1} of {SECTIONS.length}{co2.name?` · ${co2.name}`:""}</div>
+
+        {/* Validation error banner */}
+        {validationErr && step === 0 && (
+          <div style={{background:"rgba(239,68,68,0.08)",border:"1px solid rgba(239,68,68,0.3)",borderRadius:8,padding:"12px 16px",color:t.red,fontSize:12,lineHeight:1.6,marginBottom:20}}>
+            {validationErr}
+          </div>
+        )}
+
+        {Q[sec.id].map(q=>{
+          const val=answers[sec.id]?.[q.id]||"";
+          return(
+            <div key={q.id} style={{marginBottom:22}}>
+              <div style={{fontSize:13,color:t.textDim,fontWeight:500,marginBottom:q.type==="scored"?10:0}}>
+                {q.label}
+                {q.required && <span style={{color:t.red,marginLeft:4}}>*</span>}
+              </div>
+              {q.type==="text"&&<input style={inp} value={val} onChange={e=>set(sec.id,q.id,e.target.value)} placeholder={q.placeholder}/>}
+              {q.type==="email"&&<input style={inp} type="email" value={val} onChange={e=>set(sec.id,q.id,e.target.value)} placeholder={q.placeholder}/>}
+              {q.type==="textarea"&&<textarea style={{...inp,minHeight:80,resize:"vertical"}} value={val} onChange={e=>set(sec.id,q.id,e.target.value)} placeholder={q.placeholder}/>}
+              {q.type==="select"&&(
+                <select style={{...inp,cursor:"pointer"}} value={val} onChange={e=>set(sec.id,q.id,e.target.value)}>
+                  <option value="">Select…</option>
+                  {q.options.map(o=><option key={o} value={o}>{o}</option>)}
+                </select>
+              )}
+              {q.type==="scored"&&(
+                <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:8}}>
+                  {q.options.map((o,i)=>{
+                    const sel=val===o;
+                    return(
+                      <div key={o} onClick={()=>set(sec.id,q.id,o)}
+                        style={{padding:"11px 14px",border:`1px solid ${sel?t.gold:t.border}`,borderRadius:6,cursor:"pointer",background:sel?`${t.gold}12`:t.surface,transition:"all .15s"}}>
+                        <div style={{fontSize:12,color:sel?t.gold:t.textDim,fontWeight:sel?600:400,lineHeight:1.4}}>{o}</div>
+                        <div style={{fontSize:10,color:t.subtle,marginTop:3}}>{q.scores[i]}/3</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:32,paddingTop:20,borderTop:`1px solid ${t.border}`}}>
+          <button style={outBtn()} onClick={()=>step===0?setStep(-1):nav(-1)}>← Back</button>
+          <span style={{fontSize:11,color:t.subtle}}>{step+1} / {SECTIONS.length}</span>
+          {isLast
+            ?<button style={goldBtn()} onClick={handleSubmit}>Submit & Analyze →</button>
+            :<button style={goldBtn()} onClick={()=>nav(1)}>Continue →</button>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
